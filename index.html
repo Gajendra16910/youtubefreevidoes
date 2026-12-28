@@ -827,5 +827,53 @@ document.getElementById("year").textContent =
 
 </script>
 
+<section class="official">
+  <h2>Download an Authorized MP4 Video</h2>
+  <p>Paste a direct MP4 link from your own storage or an authorized source.</p>
+
+  <input
+    id="mp4Url"
+    type="url"
+    placeholder="Paste direct MP4 link here..."
+    style="width:100%;padding:14px;margin:12px 0;"
+  >
+
+  <button id="mp4DownloadBtn" type="button">
+    Get Download Link
+  </button>
+
+  <p id="mp4Message"></p>
+  <a id="mp4DownloadLink" hidden target="_blank" rel="noopener">
+    Open MP4 Video
+  </a>
+</section>
+
+<script>
+document.getElementById("mp4DownloadBtn").addEventListener("click", async () => {
+  const url = document.getElementById("mp4Url").value.trim();
+  const message = document.getElementById("mp4Message");
+  const link = document.getElementById("mp4DownloadLink");
+
+  link.hidden = true;
+  message.textContent = "Checking link...";
+
+  try {
+    const response = await fetch(
+      "https://videodown-api.vm596957.workers.dev/download?url=" +
+      encodeURIComponent(url)
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.error || "Unable to process link.");
+
+    link.href = data.downloadUrl;
+    link.hidden = false;
+    message.textContent = "Your authorized MP4 link is ready.";
+  } catch (error) {
+    message.textContent = error.message;
+  }
+});
+</script>
 </body>
 </html>
